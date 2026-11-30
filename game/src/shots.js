@@ -132,6 +132,17 @@ export function stageShot(name, world) {
   setCoverDressing(state);
   spawnWolfPack(state, state.random, 2);
   runSteps(world, 300, () => ({ dir: { x: 0, y: 0 }, actions: 0, craftKey: 0 }));
+  // v2: pin the pack to the frame's sides — one closing in from the right,
+  // one from the lower left — so neither sits on the campfire or on a
+  // tree's label, and the threat reads at a glance. A few steps let them
+  // turn to face the player.
+  if (state.wolves.length >= 2) {
+    state.wolves[0].x = state.player.x + 200;
+    state.wolves[0].y = state.player.y + 20;
+    state.wolves[1].x = state.player.x - 210;
+    state.wolves[1].y = state.player.y + 110;
+  }
+  runSteps(world, 6, () => ({ dir: { x: 0, y: 0 }, actions: 0, craftKey: 0 }));
   return { screen: SCREEN_PLAY, best: 0 };
 }
 

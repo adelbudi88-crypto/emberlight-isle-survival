@@ -37,6 +37,7 @@ export function createRenderer(canvas) {
     drawCelestial(ctx, state);
     drawThreatArrows(ctx, state, cam);
     drawHud(ctx, state);
+    drawTreeLabels(ctx, state, cam);
     if (screen === SCREEN_TITLE) drawTitle(ctx, state);
     else if (screen === SCREEN_PAUSED) drawPaused(ctx);
     else if (screen === SCREEN_OVER) drawOver(ctx, state, best);
@@ -155,11 +156,8 @@ function drawTree(ctx, tree) {
     ctx.arc(tree.x + 8, tree.y - 6, 5, 0, Math.PI * 2);
     ctx.fill();
   }
-  if (tree.hp < 3) {
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 16px sans-serif';
-    ctx.fillText(`${tree.hp}/3`, tree.x - 10, tree.y - 52);
-  }
+  // A chopped tree's remaining wood is labeled by drawTreeLabels, after
+  // the HUD — a world-space label gets eaten by wolves and HUD panels.
 }
 
 function drawBush(ctx, bush) {
@@ -222,12 +220,16 @@ function drawCampfire(ctx, state) {
 }
 
 function drawWall(ctx, wall) {
+  // v2: five tall stakes plus a crossbar log, so a built wall reads as a
+  // wall at a glance instead of three small triangles.
+  ctx.fillStyle = '#6b4423';
+  ctx.fillRect(wall.x - 44, wall.y - 8, 88, 9);
   ctx.fillStyle = '#8a5a2b';
-  for (let i = -1; i <= 1; i += 1) {
+  for (let i = -2; i <= 2; i += 1) {
     ctx.beginPath();
-    ctx.moveTo(wall.x + i * 14 - 7, wall.y + 18);
-    ctx.lineTo(wall.x + i * 14, wall.y - 22);
-    ctx.lineTo(wall.x + i * 14 + 7, wall.y + 18);
+    ctx.moveTo(wall.x + i * 18 - 9, wall.y + 22);
+    ctx.lineTo(wall.x + i * 18, wall.y - 36);
+    ctx.lineTo(wall.x + i * 18 + 9, wall.y + 22);
     ctx.closePath();
     ctx.fill();
   }
@@ -239,89 +241,113 @@ function drawPlayer(ctx, state) {
   // Shadow.
   ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
   ctx.beginPath();
-  ctx.ellipse(p.x, p.y + 22, 22, 8, 0, 0, Math.PI * 2);
+  ctx.ellipse(p.x, p.y + 30, 30, 10, 0, 0, Math.PI * 2);
   ctx.fill();
-  // Body: warm orange tunic, big and readable at small size.
+  // Body: warm orange tunic, big and readable at small size (v2: ~75 px
+  // tall on a 1280 frame, was ~55 px).
   ctx.fillStyle = '#e8722a';
   ctx.beginPath();
-  ctx.arc(p.x, p.y + bob, 20, 0, Math.PI * 2);
+  ctx.arc(p.x, p.y + bob, 28, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#f4c95d';
   ctx.beginPath();
-  ctx.arc(p.x, p.y - 16 + bob, 13, 0, Math.PI * 2);
+  ctx.arc(p.x, p.y - 23 + bob, 18, 0, Math.PI * 2);
   ctx.fill();
   // Eyes look where the player faces.
   ctx.fillStyle = '#1d1d1d';
   ctx.beginPath();
-  ctx.arc(p.x + p.dir.x * 5 - 4, p.y - 18 + bob, 2.5, 0, Math.PI * 2);
-  ctx.arc(p.x + p.dir.x * 5 + 4, p.y - 18 + bob, 2.5, 0, Math.PI * 2);
+  ctx.arc(p.x + p.dir.x * 7 - 6, p.y - 25 + bob, 3, 0, Math.PI * 2);
+  ctx.arc(p.x + p.dir.x * 7 + 6, p.y - 25 + bob, 3, 0, Math.PI * 2);
   ctx.fill();
   if (p.hasTorch) {
-    const tx = p.x + p.dir.x * 30;
-    const ty = p.y - 6 + bob;
+    const tx = p.x + p.dir.x * 42;
+    const ty = p.y - 8 + bob;
     ctx.strokeStyle = '#6b4423';
-    ctx.lineWidth = 5;
+    ctx.lineWidth = 6;
     ctx.beginPath();
-    ctx.moveTo(p.x + p.dir.x * 16, p.y);
+    ctx.moveTo(p.x + p.dir.x * 22, p.y);
     ctx.lineTo(tx, ty);
     ctx.stroke();
     ctx.fillStyle = '#ff7a3d';
     ctx.beginPath();
-    ctx.arc(tx, ty - 6, 10 + Math.sin(state.time * 10) * 2, 0, Math.PI * 2);
+    ctx.arc(tx, ty - 8, 13 + Math.sin(state.time * 10) * 2, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#ffd27a';
     ctx.beginPath();
-    ctx.arc(tx, ty - 6, 5, 0, Math.PI * 2);
+    ctx.arc(tx, ty - 8, 7, 0, Math.PI * 2);
     ctx.fill();
   }
   if (p.hasSpear) {
     ctx.strokeStyle = '#9aa3ad';
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.moveTo(p.x - p.dir.x * 10, p.y + 10);
-    ctx.lineTo(p.x - p.dir.x * 34, p.y - 26);
+    ctx.moveTo(p.x - p.dir.x * 14, p.y + 14);
+    ctx.lineTo(p.x - p.dir.x * 46, p.y - 36);
     ctx.stroke();
   }
   if (p.thrust > 0) {
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.arc(p.x + p.dir.x * 60, p.y, 26, 0, Math.PI * 2);
+    ctx.arc(p.x + p.dir.x * 80, p.y, 34, 0, Math.PI * 2);
     ctx.stroke();
   }
   if (p.gatherAnim > 0) {
     ctx.fillStyle = 'rgba(255, 210, 122, 0.9)';
     ctx.font = 'bold 18px sans-serif';
-    ctx.fillText('...', p.x - 10, p.y - 40);
+    ctx.fillText('...', p.x - 10, p.y - 52);
   }
 }
 
 function drawWolf(ctx, wolf) {
-  // Dark slate body, glowing amber eyes: unmistakable at a glance.
+  // v2: near-black slate body with a dark outline, much bigger (body ~100 px
+  // wide, ~60 px tall on a 1280 frame) and two big glowing amber eyes — a
+  // wolf must read as a wolf next to a tan deer at contact-sheet size.
   ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
   ctx.beginPath();
-  ctx.ellipse(wolf.x, wolf.y + 16, 26, 8, 0, 0, Math.PI * 2);
+  ctx.ellipse(wolf.x, wolf.y + 26, 44, 12, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#3d4457';
+  // Tail.
+  ctx.fillStyle = '#232838';
   ctx.beginPath();
-  ctx.ellipse(wolf.x, wolf.y, 30, 16, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(wolf.x + wolf.dir * 28, wolf.y - 6, 12, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(wolf.x + wolf.dir * 22, wolf.y - 16);
-  ctx.lineTo(wolf.x + wolf.dir * 26, wolf.y - 28);
-  ctx.lineTo(wolf.x + wolf.dir * 32, wolf.y - 16);
+  ctx.moveTo(wolf.x - wolf.dir * 46, wolf.y - 6);
+  ctx.lineTo(wolf.x - wolf.dir * 68, wolf.y - 22);
+  ctx.lineTo(wolf.x - wolf.dir * 62, wolf.y + 2);
   ctx.closePath();
   ctx.fill();
+  ctx.fillStyle = '#232838';
+  ctx.strokeStyle = '#14161f';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.ellipse(wolf.x, wolf.y, 50, 27, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(wolf.x + wolf.dir * 46, wolf.y - 10, 20, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(wolf.x + wolf.dir * 36, wolf.y - 26);
+  ctx.lineTo(wolf.x + wolf.dir * 42, wolf.y - 46);
+  ctx.lineTo(wolf.x + wolf.dir * 52, wolf.y - 26);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(wolf.x + wolf.dir * 52, wolf.y - 26);
+  ctx.lineTo(wolf.x + wolf.dir * 58, wolf.y - 44);
+  ctx.lineTo(wolf.x + wolf.dir * 66, wolf.y - 24);
+  ctx.closePath();
+  ctx.fill();
+  // Two glowing amber eyes with bright cores.
   ctx.fillStyle = '#ffb347';
   ctx.beginPath();
-  ctx.arc(wolf.x + wolf.dir * 32, wolf.y - 8, 3.5, 0, Math.PI * 2);
+  ctx.arc(wolf.x + wolf.dir * 54, wolf.y - 14, 6, 0, Math.PI * 2);
+  ctx.arc(wolf.x + wolf.dir * 54, wolf.y - 2, 6, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#ffffff';
   ctx.beginPath();
-  ctx.arc(wolf.x + wolf.dir * 32, wolf.y - 8, 1.5, 0, Math.PI * 2);
+  ctx.arc(wolf.x + wolf.dir * 54, wolf.y - 14, 2.5, 0, Math.PI * 2);
+  ctx.arc(wolf.x + wolf.dir * 54, wolf.y - 2, 2.5, 0, Math.PI * 2);
   ctx.fill();
 }
 
@@ -401,10 +427,56 @@ function drawCelestial(ctx, state) {
   }
 }
 
+function drawTreeLabels(ctx, state, cam) {
+  // Chopped trees carry a "Wood n/3" pill, drawn last in screen space so
+  // nothing occludes it — and skipped outright where a HUD panel sits,
+  // so no label ever hides behind the inventory, the craft menu or a banner.
+  ctx.font = 'bold 15px sans-serif';
+  ctx.textBaseline = 'alphabetic';
+  const blocked = [
+    { x: 16, y: 14, w: 300, h: 108 },
+    { x: VIEW_W - 216, y: 14, w: 200, h: 52 },
+    { x: 380, y: 628, w: 520, h: 76 },
+    { x: 16, y: 686, w: 450, h: 28 },
+  ];
+  if (state.craftOpen) blocked.push({ x: 410, y: 215, w: 460, h: 250 });
+  if (state.messageTime > 0 && state.message) {
+    ctx.font = 'bold 22px sans-serif';
+    const mw = ctx.measureText(state.message).width;
+    blocked.push({ x: (VIEW_W - mw) / 2 - 16, y: 140, w: mw + 32, h: 44 });
+    ctx.font = 'bold 15px sans-serif';
+  }
+  for (const tree of state.trees) {
+    if (tree.hp >= 3 || tree.hp <= 0) continue;
+    const label = `Wood ${tree.hp}/3`;
+    const w = ctx.measureText(label).width;
+    const rx = tree.x - cam.x - w / 2 - 8;
+    const ry = tree.y - cam.y - 74;
+    const rw = w + 16;
+    const rh = 24;
+    let hidden = false;
+    for (const b of blocked) {
+      if (rx < b.x + b.w && rx + rw > b.x && ry < b.y + b.h && ry + rh > b.y) {
+        hidden = true;
+        break;
+      }
+    }
+    if (hidden) continue;
+    ctx.fillStyle = 'rgba(12, 16, 28, 0.8)';
+    ctx.beginPath();
+    ctx.roundRect(rx, ry, rw, rh, 8);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(label, tree.x - cam.x - w / 2, tree.y - cam.y - 57);
+  }
+}
+
 function drawNight(ctx, state, cam) {
   const light = daylight(state);
   if (light >= 0.95) return;
-  const alpha = Math.min(0.72, (1 - light) * 0.8);
+  // v2: cap the dark overlay at 0.55 (was 0.72) — night stays night, but
+  // the world under it still reads on a small contact sheet.
+  const alpha = Math.min(0.55, (1 - light) * 0.8);
   ctx.fillStyle = `rgba(8, 10, 36, ${alpha})`;
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
   // Firelight cuts the dark: additive glows around every flame.
@@ -416,7 +488,7 @@ function drawNight(ctx, state, cam) {
   if (state.player.hasTorch) glows.push({ x: state.player.x - cam.x, y: state.player.y - cam.y, r: TORCH_LIGHT });
   for (const g of glows) {
     const grad = ctx.createRadialGradient(g.x, g.y, 10, g.x, g.y, g.r);
-    grad.addColorStop(0, 'rgba(255, 170, 60, 0.35)');
+    grad.addColorStop(0, 'rgba(255, 170, 60, 0.5)');
     grad.addColorStop(1, 'rgba(255, 170, 60, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(g.x - g.r, g.y - g.r, g.r * 2, g.r * 2);

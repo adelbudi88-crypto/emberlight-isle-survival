@@ -34,13 +34,15 @@ export function isDay(state) {
 }
 
 export function daylight(state) {
+  // v2: the floor is higher everywhere, so dusk and night read instead of
+  // going muddy — the night overlay below still darkens, just less.
   const t = state.timeOfDay;
-  if (t < 0.06) return 0.25 + (t / 0.06) * 0.55;
-  if (t < 0.25) return 0.8 + ((t - 0.06) / 0.19) * 0.2;
-  if (t < 0.44) return 1 - ((t - 0.25) / 0.19) * 0.25;
-  if (t < 0.56) return 0.75 - ((t - 0.44) / 0.12) * 0.55;
-  if (t < 0.75) return 0.2;
-  return 0.2 + ((t - 0.75) / 0.25) * 0.05;
+  if (t < 0.06) return 0.35 + (t / 0.06) * 0.5;
+  if (t < 0.25) return 0.85 + ((t - 0.06) / 0.19) * 0.15;
+  if (t < 0.44) return 1 - ((t - 0.25) / 0.19) * 0.15;
+  if (t < 0.56) return 0.85 - ((t - 0.44) / 0.12) * 0.4;
+  if (t < 0.75) return 0.45;
+  return 0.45 + ((t - 0.75) / 0.25) * 0.05;
 }
 
 export function spawnEmbers(state, random, count) {

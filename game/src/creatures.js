@@ -59,9 +59,10 @@ export function updateWolves(state, dt, random) {
       continue;
     }
     if (lit < TORCH_LIGHT && dist > 90) {
-      // Light holds the pack back: it circles just outside the glow.
-      const tx = p.x - (dx / dist) * 150;
-      const ty = p.y - (dy / dist) * 150;
+      // Light holds the pack back: it circles just outside the glow, close
+      // enough to loom in the frame (v2: 110, was 150).
+      const tx = p.x - (dx / dist) * 110;
+      const ty = p.y - (dy / dist) * 110;
       moveToward(w, tx, ty, WOLF_SPEED * 0.55 * dt);
     } else if (dist > 46) {
       if (!chewWall(state, w, dt)) moveToward(w, p.x, p.y, WOLF_SPEED * dt);

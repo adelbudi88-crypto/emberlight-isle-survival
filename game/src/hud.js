@@ -47,16 +47,24 @@ export function drawHud(ctx, state) {
     ctx.fillText(slot.label, x + 12, y + 62);
     x += slotW + 10;
   }
-  // Controls hint, bottom-left.
-  ctx.fillStyle = 'rgba(255, 233, 196, 0.85)';
+  // Controls hint, bottom-left — v2: pulled in from the edge and stroked
+  // dark underneath, so embers drifting past can no longer sit on the text.
   ctx.font = '16px sans-serif';
-  ctx.fillText('WASD move · E gather · Q eat · C craft · Space spear', 18, VIEW_H - 14);
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.7)';
+  ctx.lineWidth = 4;
+  ctx.strokeText('WASD move · E gather · Q eat · C craft · Space spear', 24, VIEW_H - 14);
+  ctx.fillStyle = 'rgba(255, 233, 196, 0.85)';
+  ctx.fillText('WASD move · E gather · Q eat · C craft · Space spear', 24, VIEW_H - 14);
   if (state.craftOpen) drawCraftMenu(ctx, state);
   if (state.messageTime > 0 && state.message) {
-    ctx.fillStyle = PALETTE.hudText;
+    // Font first (the width is measured with it), fill color after panel().
     ctx.font = 'bold 22px sans-serif';
     const w = ctx.measureText(state.message).width;
     panel(ctx, (VIEW_W - w) / 2 - 16, 140, w + 32, 44);
+    // v2: the text color must be set AFTER panel(), because panel() resets
+    // the fill style to the dark panel color — v1 drew this banner dark
+    // on dark, nearly invisible.
+    ctx.fillStyle = PALETTE.hudText;
     ctx.fillText(state.message, (VIEW_W - w) / 2, 170);
   }
   ctx.restore();

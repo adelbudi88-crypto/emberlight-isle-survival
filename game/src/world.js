@@ -2,7 +2,7 @@
 // berry bushes, stones and resin trees are scattered by the seeded random, so
 // the same seed always deals the same island. One step advances the day, the
 // player, the wolves and the deer, and returns the events the frame announces.
-import { WORLD_W, WORLD_H, STEP } from './config.js';
+import { WORLD_W, WORLD_H, STEP, DAY_LENGTH } from './config.js';
 import { createPlayer, movePlayer, gather, thrustSpear, drainHunger } from './player.js';
 import { spawnWolfPack, spawnDeer, updateWolves, updateDeer } from './creatures.js';
 import { advanceDayNight, isNight, isDusk } from './daynight.js';
@@ -10,7 +10,12 @@ import { craftRecipe, eatBerry } from './craft.js';
 
 export function createWorld(random) {
   const state = {
-    random, time: 0, timeOfDay: 0.32, day: 1, score: 0, events: 0,
+    // v2 fix (found by the live keypress play-test): timeOfDay is DERIVED
+    // from time by advanceDayNight, so time must start at 0.32 of a day.
+    // v1 set time: 0 with timeOfDay: 0.32, and the first step overwrote the
+    // clock to ~0.00 — which isNight() counts as NIGHT — so every run
+    // opened with 2 wolves hunting for ~11 s while the HUD said "Dawn".
+    random, time: 0.32 * DAY_LENGTH, timeOfDay: 0.32, day: 1, score: 0, events: 0,
     player: createPlayer(WORLD_W / 2, WORLD_H / 2 + 120),
     inv: { wood: 0, stone: 0, berry: 0, resin: 0, torch: 0, spear: 0, meat: 0 },
     trees: [], bushes: [], stones: [], wolves: [], deer: [], walls: [],
@@ -39,7 +44,9 @@ export function createWorld(random) {
   }
 
   function reset() {
-    state.time = 0;
+    // Same clock fix as createWorld: time must start at 0.32 of a day so
+    // the derived timeOfDay is the intended dawn, not the night window.
+    state.time = 0.32 * DAY_LENGTH;
     state.timeOfDay = 0.32;
     state.day = 1;
     state.score = 0;
