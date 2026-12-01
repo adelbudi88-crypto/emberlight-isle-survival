@@ -1,12 +1,14 @@
-// Keyboard and mouse input: WASD/arrows to move, E to gather, Q to eat a berry,
-// 1/2/3 to craft, C to open the craft menu, Space to thrust the spear or confirm,
-// P to pause. Mouse clicks land on the craft menu's buttons.
+// Keyboard and mouse input: WASD/arrows to move, E to gather, Q to eat the
+// best food on hand, 1/2/3/4/5 to craft, C to open the craft menu, R to use
+// a bandage, Space to thrust the spear or confirm, P to pause. Mouse clicks
+// land on the craft menu's buttons.
 export const ACTION_CONFIRM = 1;
 export const ACTION_PAUSE = 2;
 export const ACTION_GATHER = 4;
 export const ACTION_EAT = 8;
 export const ACTION_THRUST = 16;
 export const ACTION_CRAFT_MENU = 32;
+export const ACTION_HEAL = 64;
 
 export function createInput(canvas) {
   const keys = new Set();
@@ -52,6 +54,7 @@ export function createInput(canvas) {
     if (pressed.has('e')) actions |= ACTION_GATHER;
     if (pressed.has('q')) actions |= ACTION_EAT;
     if (pressed.has('c')) actions |= ACTION_CRAFT_MENU;
+    if (pressed.has('r')) actions |= ACTION_HEAL;
     pressed.clear();
     return actions;
   }
@@ -59,6 +62,8 @@ export function createInput(canvas) {
     if (pressed.has('1')) return 1;
     if (pressed.has('2')) return 2;
     if (pressed.has('3')) return 3;
+    if (pressed.has('4')) return 4;
+    if (pressed.has('5')) return 5;
     return 0;
   }
   function takeClick() {

@@ -64,7 +64,7 @@ export function updateWolves(state, dt, random) {
       const tx = p.x - (dx / dist) * 110;
       const ty = p.y - (dy / dist) * 110;
       moveToward(w, tx, ty, WOLF_SPEED * 0.55 * dt);
-    } else if (dist > 46) {
+    } else if (dist > 64) {
       if (!chewWall(state, w, dt)) moveToward(w, p.x, p.y, WOLF_SPEED * dt);
     } else if (w.bite <= 0) {
       w.bite = 1.2;
@@ -93,7 +93,7 @@ export function updateDeer(state, dt, random) {
   for (const d of state.deer) {
     d.graze -= dt;
     const dist = Math.hypot(p.x - d.x, p.y - d.y);
-    if (dist < 130) {
+    if (dist < 150) {
       d.x += ((d.x - p.x) / (dist || 1)) * 90 * dt;
       d.y += ((d.y - p.y) / (dist || 1)) * 90 * dt;
       d.dir = d.x >= p.x ? 1 : -1;

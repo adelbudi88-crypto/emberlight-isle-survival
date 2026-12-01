@@ -1,6 +1,7 @@
 // Day and night: one full cycle is DAY_LENGTH seconds. timeOfDay 0 is dawn,
 // 0.25 noon, 0.5 dusk, 0.75 midnight. Night is when wolves hunt; dusk is the
-// warning. Weather is embers drifting up from the volcano and ash falling.
+// warning. Weather is fireflies drifting over the lagoon at night and pollen
+// by day.
 import { DAY_LENGTH } from './config.js';
 
 export function advanceDayNight(state, dt, random) {
@@ -34,18 +35,21 @@ export function isDay(state) {
 }
 
 export function daylight(state) {
-  // v2: the floor is higher everywhere, so dusk and night read instead of
-  // going muddy — the night overlay below still darkens, just less.
+  // v3: dusk is golden-hour, bright (0.95→0.75), and night never drops below
+  // 0.55 — the cover reads as a bright lagoon evening and the night animals
+  // still read as animals on a small contact sheet.
   const t = state.timeOfDay;
   if (t < 0.06) return 0.35 + (t / 0.06) * 0.5;
   if (t < 0.25) return 0.85 + ((t - 0.06) / 0.19) * 0.15;
   if (t < 0.44) return 1 - ((t - 0.25) / 0.19) * 0.15;
-  if (t < 0.56) return 0.85 - ((t - 0.44) / 0.12) * 0.4;
-  if (t < 0.75) return 0.45;
-  return 0.45 + ((t - 0.75) / 0.25) * 0.05;
+  if (t < 0.56) return 0.95 - ((t - 0.44) / 0.12) * 0.2;
+  if (t < 0.75) return 0.55;
+  return 0.55 + ((t - 0.75) / 0.25) * 0.05;
 }
 
 export function spawnEmbers(state, random, count) {
+  // Night brings fireflies over the lagoon, not volcano embers: gold and
+  // teal sparks drifting up, the same motion, a different isle.
   for (let i = 0; i < count; i += 1) {
     state.particles.push({
       x: state.player.x + random.range(-500, 500),
@@ -54,7 +58,7 @@ export function spawnEmbers(state, random, count) {
       vy: random.range(-34, -12),
       life: random.range(2, 5),
       maxLife: 5,
-      color: random.pick(['#ffb347', '#ff7a3d', '#ffd27a']),
+      color: random.pick(['#ffd27a', '#7fe0c3', '#9be8ff']),
       size: random.range(1.5, 3.5),
     });
   }
@@ -69,7 +73,7 @@ function updateWeather(state, dt, random, night, dusk) {
       vy: random.range(-30, -10),
       life: random.range(2, 4),
       maxLife: 4,
-      color: random.pick(['#ffb347', '#ff7a3d', '#9aa3ad']),
+      color: random.pick(['#ffd27a', '#7fe0c3', '#ffffff']),
       size: random.range(1, 3),
     });
   }

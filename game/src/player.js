@@ -92,10 +92,22 @@ export function thrustSpear(state) {
     const dy = w.y - p.y;
     const dist = Math.hypot(dx, dy);
     const facing = dx * p.dir.x + dy * p.dir.y;
-    if (dist < 90 && facing > 0) {
+    if (dist < 110 && facing > 0) {
       w.hp -= 34;
       w.x += (dx / (dist || 1)) * 70;
       w.y += (dy / (dist || 1)) * 70;
+      hitAny = true;
+    }
+  }
+  for (const b of state.bears) {
+    const dx = b.x - p.x;
+    const dy = b.y - p.y;
+    const dist = Math.hypot(dx, dy);
+    const facing = dx * p.dir.x + dy * p.dir.y;
+    if (dist < 130 && facing > 0) {
+      b.hp -= 34;
+      b.x += (dx / (dist || 1)) * 40;
+      b.y += (dy / (dist || 1)) * 40;
       hitAny = true;
     }
   }
